@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>配置诊断</title>
+  <link rel="stylesheet" href="diagnostic.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🔧 配置诊断工具</h1>
+    
+    <div id="status" class="status"></div>
+    
+    <div id="config-display"></div>
+    
+    <div class="actions">
+      <button id="checkBtn" class="btn btn-primary">检查配置</button>
+      <button id="clearBtn" class="btn btn-danger">清除配置</button>
+      <button id="closeBtn" class="btn btn-secondary">关闭</button>
+    </div>
+    
+    <div class="instructions">
+      <h3>使用说明</h3>
+      <ol>
+        <li>点击"检查配置"按钮查看当前保存的配置</li>
+        <li>如果配置为空，请返回配置页面重新填写并保存</li>
+        <li>如果配置正确，请重新加载扩展</li>
+        <li>如果还有问题，点击"清除配置"然后重新配置</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="diagnostic.js"></script>
+</body>
+</html>

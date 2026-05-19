@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; script-src * 'unsafe-inline' 'unsafe-eval'; connect-src *; img-src * data: blob:; media-src *; style-src * 'unsafe-inline';">
+  <title>数字人语音助手</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .header h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    
+    .close-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    
+    .selected-content-indicator {
+      padding: 8px 16px;
+      background: #e7f3ff;
+      border-bottom: 1px solid #2196F3;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #0d47a1;
+    }
+    
+    .selected-content-indicator.visible {
+      display: flex;
+    }
+    
+    .selected-content-indicator .icon {
+      font-size: 16px;
+    }
+    
+    .avatar-container {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 300px;
+      width: 100%;
+      overflow: hidden;
+    }
+    
+    #sdk {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    
+    .placeholder-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      text-align: center;
+      pointer-events: none;
+    }
+    
+    .placeholder-text.hidden {
+      display: none;
+    }
+    
+    .controls {
+      padding: 16px;
+      background: #f8f9fa;
+      border-top: 1px solid #e0e0e0;
+    }
+    
+    .status-bar {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .status-idle {
+      background: #f0f0f0;
+      color: #666;
+    }
+    
+    .status-initializing {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .status-ready {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .status-chatting {
+      background: #cce5ff;
+      color: #004085;
+    }
+    
+    .status-listening {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
+      color: white;
+    }
+    
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(39, 174, 96, 0.4);
+    }
+    
+    .btn-success:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      color: white;
+    }
+    
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+    }
+    
+    .btn-danger:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .chat-input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 13px;
+      resize: none;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    
+    .chat-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .voice-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 8px 0;
+    }
+    
+    .voice-bar {
+      width: 3px;
+      height: 16px;
+      background: #667eea;
+      border-radius: 2px;
+      animation: voice-wave 0.5s ease-in-out infinite;
+    }
+    
+    .voice-bar:nth-child(1) { animation-delay: 0s; }
+    .voice-bar:nth-child(2) { animation-delay: 0.1s; }
+    .voice-bar:nth-child(3) { animation-delay: 0.2s; }
+    .voice-bar:nth-child(4) { animation-delay: 0.3s; }
+    .voice-bar:nth-child(5) { animation-delay: 0.4s; }
+    
+    @keyframes voice-wave {
+      0%, 100% { height: 16px; }
+      50% { height: 32px; }
+    }
+    
+    .voice-indicator.hidden {
+      display: none;
+    }
+    
+    .recognition-result {
+      margin-top: 8px;
+      padding: 8px;
+      background: white;
+      border-radius: 4px;
+      font-size: 12px;
+      min-height: 32px;
+    }
+    
+    .recognition-result.hidden {
+      display: none;
+    }
+    
+    .continuous-chat-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    
+    .continuous-chat-option input {
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>数字人语音助手</h2>
+    <button class="close-btn" id="closeBtn">×</button>
+  </div>
+  
+  <div class="selected-content-indicator" id="selectedContentIndicator">
+    <span class="icon">📄</span>
+    <span>已读取选中内容</span>
+  </div>
+  
+  <div class="avatar-container">
+    <div id="sdk"></div>
+    <div id="placeholderText" class="placeholder-text">
+      正在初始化...
+    </div>
+  </div>
+  
+  <div class="controls">
+    <div id="statusBar" class="status-bar status-initializing">
+      状态：正在初始化...
+    </div>
+    
+    <textarea id="chatInput" class="chat-input" placeholder="请输入您的问题..." rows="2"></textarea>
+    
+    <div class="btn-group">
+      <button id="chatBtn" class="btn btn-primary" disabled>文本对话</button>
+    </div>
+    
+    <div class="continuous-chat-option">
+      <input type="checkbox" id="continuousChat" checked>
+      <label for="continuousChat">启用连续对话</label>
+    </div>
+    
+    <div class="voice-indicator hidden" id="voiceIndicator">
+      <div class="voice-bar"></div>
+      <div class="voice-bar"></div>
+      <div class="voice-bar"></div>
+      <div class="voice-bar"></div>
+      <div class="voice-bar"></div>
+    </div>
+    
+    <div class="recognition-result hidden" id="recognitionResult"></div>
+    
+    <div class="btn-group">
+      <button id="voiceChatBtn" class="btn btn-success" disabled>🎤 开始语音对话</button>
+      <button id="stopVoiceBtn" class="btn btn-danger" disabled>停止</button>
+    </div>
+  </div>
+
+  <script src="../lib/xmovAvatar.js"></script>
+  <script src="../lib/crypto-js.js"></script>
+  <script src="avatar-widget.js"></script>
+</body>
+</html>

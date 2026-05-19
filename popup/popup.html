@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>数字人语音助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <div class="header">
+      <h2>数字人语音助手</h2>
+    </div>
+    
+    <div class="status" id="status">
+      <span class="status-dot"></span>
+      <span class="status-text">未配置</span>
+    </div>
+    
+    <div class="actions">
+      <button id="toggleWidget" class="btn btn-primary">
+        在当前页面打开
+      </button>
+      
+      <button id="openOptions" class="btn btn-secondary">
+        配置设置
+      </button>
+      
+      <button id="openDiagnostic" class="btn btn-secondary">
+        配置诊断
+      </button>
+    </div>
+    
+    <div class="tips">
+      <p>💡 提示：按 Ctrl+Shift+A 快速打开/关闭数字人窗口</p>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

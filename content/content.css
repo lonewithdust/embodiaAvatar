@@ -1,0 +1,9 @@
+/* 数字人Chrome扩展 - 内容脚本样式 */
+
+#digital-avatar-widget-container {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#digital-avatar-widget-container * {
+  box-sizing: border-box;
+}

@@ -1,0 +1,6 @@
+lib/xmovAvatar.js
+lib/crypto-js.js
+*.zip
+*.rar
+.DS_Store
+Thumbs.db
